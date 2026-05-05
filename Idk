@@ -1,0 +1,164 @@
+--[[
+    Pet Simulator 99 - Huge Hunter Edition Script
+    Disclaimer: This script is for educational purposes only.
+    Use at your own risk. Exploiting in Roblox can result in a ban.
+]]
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
+
+local LocalPlayer = Players.LocalPlayer
+local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
+
+-- GUI Library (Custom basic UI)
+local ScreenGui = Instance.new("ScreenGui")
+local MainFrame = Instance.new("Frame")
+local Title = Instance.new("TextLabel")
+local CloseButton = Instance.new("TextButton")
+local AutoHatchHugeBtn = Instance.new("TextButton")
+local AutoPotionBtn = Instance.new("TextButton")
+local AutoFishBtn = Instance.new("TextButton")
+
+ScreenGui.Name = "PS99_HugeHunter_Hub"
+ScreenGui.Parent = game.CoreGui
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+
+MainFrame.Name = "MainFrame"
+MainFrame.Parent = ScreenGui
+MainFrame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+MainFrame.Position = UDim2.new(0.5, -150, 0.5, -100)
+MainFrame.Size = UDim2.new(0, 300, 0, 250)
+MainFrame.Active = true
+MainFrame.Draggable = true
+
+Title.Name = "Title"
+Title.Parent = MainFrame
+Title.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+Title.Size = UDim2.new(1, 0, 0, 40)
+Title.Font = Enum.Font.SourceSansBold
+Title.Text = "PS99 Huge Hunter"
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.TextSize = 24
+
+CloseButton.Name = "CloseButton"
+CloseButton.Parent = Title
+CloseButton.BackgroundColor3 = Color3.fromRGB(255, 50, 50)
+CloseButton.Position = UDim2.new(1, -40, 0, 0)
+CloseButton.Size = UDim2.new(0, 40, 0, 40)
+CloseButton.Font = Enum.Font.SourceSansBold
+CloseButton.Text = "X"
+CloseButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+CloseButton.TextSize = 20
+CloseButton.MouseButton1Click:Connect(function()
+    ScreenGui:Destroy()
+end)
+
+local function createToggle(name, pos, text)
+    local btn = Instance.new("TextButton")
+    btn.Name = name
+    btn.Parent = MainFrame
+    btn.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+    btn.Position = pos
+    btn.Size = UDim2.new(0, 260, 0, 40)
+    btn.Font = Enum.Font.SourceSans
+    btn.Text = text .. " [OFF]"
+    btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    btn.TextSize = 20
+    return btn
+end
+
+AutoHatchHugeBtn = createToggle("AutoHatchHuge", UDim2.new(0, 20, 0, 60), "Auto Hatch Huge Eggs")
+AutoPotionBtn = createToggle("AutoPotion", UDim2.new(0, 20, 0, 110), "Auto Use Huge Hunter Potions")
+AutoFishBtn = createToggle("AutoFish", UDim2.new(0, 20, 0, 160), "Auto Fish")
+
+-- Script Logic Variables
+local getgenv = getgenv or function() return _G end
+getgenv().AutoHatchHuge = false
+getgenv().AutoPotion = false
+getgenv().AutoFish = false
+
+-- Configuration (User can change these)
+getgenv().EggToHatch = "Best Egg Name Here" -- IMPORTANT: Change this to the current best egg for Huges
+getgenv().PotionToUse = "Huge Hunter Potion" -- IMPORTANT: Change this to the exact potion name
+
+-- Network/Remotes (These need to be updated based on current game structure)
+local Network = ReplicatedStorage:WaitForChild("Network")
+
+-- Auto Hatch Huge Logic
+AutoHatchHugeBtn.MouseButton1Click:Connect(function()
+    getgenv().AutoHatchHuge = not getgenv().AutoHatchHuge
+    AutoHatchHugeBtn.Text = "Auto Hatch Huge Eggs [" .. (getgenv().AutoHatchHuge and "ON" or "OFF") .. "]"
+    AutoHatchHugeBtn.BackgroundColor3 = getgenv().AutoHatchHuge and Color3.fromRGB(50, 150, 50) or Color3.fromRGB(50, 50, 50)
+    
+    if getgenv().AutoHatchHuge then
+        task.spawn(function()
+            while getgenv().AutoHatchHuge do
+                pcall(function()
+                    -- Placeholder remote for hatching, you need to know the specific egg name
+                    -- Use a Remote Spy to find the correct remote for purchasing/hatching eggs.
+                    local hatchRemote = Network:FindFirstChild("Eggs_RequestPurchase") -- Common remote name
+                    if hatchRemote then
+                        hatchRemote:InvokeServer(getgenv().EggToHatch, 1) -- Hatch 1 of the configured egg
+                    end
+                end)
+                task.wait(0.5) -- Adjust delay to prevent rate limits and ensure smooth operation
+            end
+        end)
+    end
+end)
+
+-- Auto Use Huge Hunter Potions Logic
+AutoPotionBtn.MouseButton1Click:Connect(function()
+    getgenv().AutoPotion = not getgenv().AutoPotion
+    AutoPotionBtn.Text = "Auto Use Huge Hunter Potions [" .. (getgenv().AutoPotion and "ON" or "OFF") .. "]"
+    AutoPotionBtn.BackgroundColor3 = getgenv().AutoPotion and Color3.fromRGB(50, 150, 50) or Color3.fromRGB(50, 50, 50)
+    
+    if getgenv().AutoPotion then
+        task.spawn(function()
+            while getgenv().AutoPotion do
+                pcall(function()
+                    -- Placeholder remote for using potions. You might need to find the specific remote
+                    -- for item usage or potion consumption. A Remote Spy is crucial here.
+                    local useItemRemote = Network:FindFirstChild("Inventory_UseItem") -- Common remote name
+                    if useItemRemote then
+                        -- Check if potion buff is active (more advanced, not implemented here)
+                        -- For simplicity, this will continuously try to use the potion.
+                        useItemRemote:InvokeServer(getgenv().PotionToUse) 
+                    end
+                end)
+                task.wait(10) -- Use potion every 10 seconds (adjust based on potion duration)
+            end
+        end)
+    end
+end)
+
+-- Auto Fish Logic
+AutoFishBtn.MouseButton1Click:Connect(function()
+    getgenv().AutoFish = not getgenv().AutoFish
+    AutoFishBtn.Text = "Auto Fish [" .. (getgenv().AutoFish and "ON" or "OFF") .. "]"
+    AutoFishBtn.BackgroundColor3 = getgenv().AutoFish and Color3.fromRGB(50, 150, 50) or Color3.fromRGB(50, 50, 50)
+    
+    if getgenv().AutoFish then
+        task.spawn(function()
+            while getgenv().AutoFish do
+                pcall(function()
+                    -- Find fishing spots. This is highly dependent on the game's current map structure.
+                    -- You might need to find a specific part or model representing the fishing spot.
+                    local fishingSpot = Workspace:FindFirstChild("FishingSpot") -- Placeholder name
+                    if fishingSpot then
+                        -- Interact with the fishing spot. This usually involves firing a remote.
+                        local fishRemote = Network:FindFirstChild("Minigames_StartFishing") -- Common remote name
+                        if fishRemote then
+                            fishRemote:InvokeServer(fishingSpot) -- Pass the fishing spot object if required
+                        end
+                    end
+                end)
+                task.wait(5) -- Wait for fishing cycle (adjust as needed)
+            end
+        end)
+    end
+end)
+
+print("PS99 Huge Hunter Script Loaded Successfully!")
